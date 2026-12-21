@@ -1,370 +1,123 @@
-# projects
+# 哄哄模拟器 HOONG｜和 AI 练习吵架后怎么接话
 
-## 设计初衷与解决的问题
+写给那些吵完架、走在回家路上，才想好刚才那句话该怎么说的人。
 
-在现实的亲密关系与日常社交中，面对对方的负面情绪或突发矛盾时，往往只有一次表达机会——一旦沟通方式不当，很容易让矛盾升级，缺少低成本试错的空间。同时，传统的 AI 对话工具大多停留在单纯的开放式问答上，缺乏明确的目标感与情绪反馈机制。
+> **学会哄人，是一种温柔。**  
+> 选一个熟悉的矛盾，让 AI 扮演正在生气的另一半。每轮选一句回复，看对方怎么接，再决定下一句怎么说。
 
-**Coax-Simulator（哄哄模拟器）** 正是基于这一痛点而构思：
+第一次来，可以先读[一轮对话](#一轮对话)，试试自己会怎么选。想跑起来，直接看[本地运行](#本地运行)。想看这套界面怎么设计，翻到[设计手册](#设计手册)。
 
-- **情绪沟通的“无痛沙盘”**：将生活中常见的高频摩擦场景（如迟到、忘事、观点分歧等）搬进模拟对话，让用户能够在零现实代价的环境下练习共情表达与情绪安抚技巧。
-- **把情绪变化可视化、游戏化**：借鉴 RPG 对话与数值反馈机制，将原本难以捉摸的情绪波动转化为直观的“原谅值/好感度”进度反馈与有限回合挑战，让每一次回应的效果都清晰可见。
+![哄哄模拟器桌面端高保真原型，左侧是练习入口，右侧是五个场景的目录](docs/design/desktop.png)
 
-## 快速开始
+*桌面端高保真原型。本文两张原型中的网址、人数和难度标签均为设计示意，实际界面以当前版本为准。*
 
-### 启动开发服务器
+---
 
-```bash
-coze dev
-```
+## 一轮对话
 
-启动后，在浏览器中打开 [http://localhost:5000](http://localhost:5000) 查看应用。
+晚上十一点，你说「再打一局就睡」。回过神来已经凌晨两点，手机上有十几条未读消息。
 
-开发服务器支持热更新，修改代码后页面会自动刷新。
+> **对方**　我最后问你到家没，你连个「到了」都没回。
 
-### 构建生产版本
+如果现在只能发一条消息，你会选哪句？
 
-```bash
-coze build
-```
+| 选项 | 你的回复 |
+| :---: | --- |
+| A | 到了到了。我手机开了静音，真没听见。 |
+| B | 我到家了。说好到了告诉你，结果让你等到两点，对不起。你现在方便接电话吗？ |
+| C | 你看，我这不就回了吗？快睡吧，明天还要早起。 |
 
-### 启动生产服务器
+<details>
+<summary><strong>选好再展开，看看三句话差在哪儿</strong></summary>
 
-```bash
-coze start
-```
+A 说清了你为什么没回。对方可能还想知道，你记不记得答应过要报平安。
 
-## 项目结构
+B 先报平安，再承认失约，最后问对方愿不愿意继续聊。如果对方说「我现在只想睡觉」，你也知道接下来该做什么了。
 
-```
-src/
-├── app/                      # Next.js App Router 目录
-│   ├── layout.tsx           # 根布局组件
-│   ├── page.tsx             # 首页
-│   ├── globals.css          # 全局样式（包含 shadcn 主题变量）
-│   └── [route]/             # 其他路由页面
-├── components/              # React 组件目录
-│   └── ui/                  # shadcn/ui 基础组件（优先使用）
-│       ├── button.tsx
-│       ├── card.tsx
-│       └── ...
-├── lib/                     # 工具函数库
-│   └── utils.ts            # cn() 等工具函数
-└── hooks/                   # 自定义 React Hooks（可选）
+C 想让对方早点休息，但「这不就回了吗」容易让人觉得，前面几个小时的担心被一笔带过了。
 
-server/
-├── index.ts                 # 自定义服务器入口
-├── tsconfig.json           # Server TypeScript 配置
-└── dist/                    # 编译输出目录（自动生成）
-```
+</details>
 
-## 核心开发规范
+这是为 README 写的示例。游戏里，AI 会结合场景和之前的对话生成回复与选项。重玩同一个场景时，试着只换第一句，看看第二轮有什么变化。
 
-### 1. 组件开发
+## 一局怎么玩
 
-**优先使用 shadcn/ui 基础组件**
+1. **选对手和场景。** 点击「开始今日练习」，选择对方的性别、冲突场景和声音。
+2. **听完再选。** 看文字或听语音，从备选回复里选一句。分数随选择变化，对方也会接着你的话往下说。
+3. **看结果，再试一次。** 从 **20 分**开始，最多 **10 轮**。达到 **80 分**立即通关，降到 **−50 分**提前失败。第 10 轮结束仍未达到 80 分，也算挑战失败。
 
-本项目已预装完整的 shadcn/ui 组件库，位于 `src/components/ui/` 目录。开发时应优先使用这些组件作为基础：
+分数是游戏规则。现实里，一句道歉有没有用，还是要听对方怎么说。
 
-```tsx
-// ✅ 推荐：使用 shadcn 基础组件
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+### 五个场景，分别练什么
 
-export default function MyComponent() {
-  return (
-    <Card>
-      <CardHeader>标题</CardHeader>
-      <CardContent>
-        <Input placeholder="输入内容" />
-        <Button>提交</Button>
-      </CardContent>
-    </Card>
-  );
-}
-```
+| 场景 | 试着回答这个问题 |
+| --- | --- |
+| 忘记纪念日 | 除了说「最近太忙」，你还记得这一天对两个人意味着什么吗？ |
+| 深夜不回消息 | 对方等了几个小时，最想先确认什么？ |
+| 被发现和异性聊天 | 怎么把事情说清楚，也给彼此留出讨论边界的空间？ |
+| 把对方的猫弄丢了 | 道歉的同时，你准备立刻去哪儿找、联系谁？ |
+| 当众让对方没面子 | 伤害发生在朋友面前，私下道歉之后还能做什么？ |
 
-**可用的 shadcn 组件清单**
+---
 
-- 表单：`button`, `input`, `textarea`, `select`, `checkbox`, `radio-group`, `switch`, `slider`
-- 布局：`card`, `separator`, `tabs`, `accordion`, `collapsible`, `scroll-area`
-- 反馈：`alert`, `alert-dialog`, `dialog`, `toast`, `sonner`, `progress`
-- 导航：`dropdown-menu`, `menubar`, `navigation-menu`, `context-menu`
-- 数据展示：`table`, `avatar`, `badge`, `hover-card`, `tooltip`, `popover`
-- 其他：`calendar`, `command`, `carousel`, `resizable`, `sidebar`
+## 设计手册
 
-详见 `src/components/ui/` 目录下的具体组件实现。
+**把首页当成一本杂志的目录。** 桌面上，左页是一句话，右页是五个故事。到了手机上，先让人看见「开始今日练习」，再往下翻场景。
 
-### 2. 路由开发
+<p align="center">
+  <img src="docs/design/mobile.png" width="280" alt="手机端高保真原型，标题、练习按钮和场景目录依次纵向排列">
+</p>
+<p align="center"><em>手机端高保真原型</em></p>
 
-Next.js 使用文件系统路由，在 `src/app/` 目录下创建文件夹即可添加路由：
+### 完整色板
 
-```bash
-# 创建新路由 /about
-src/app/about/page.tsx
+原稿用四档墨色区分标题、正文、辅助信息和编号。暖白色做纸面，绿色只留给在线状态的小圆点。切到深色模式时，纸和墨交换明暗，绿点保持原色。
 
-# 创建动态路由 /posts/[id]
-src/app/posts/[id]/page.tsx
+![完整色板，包含墨色、纸色、分隔线和深色模式](docs/design/palette.png)
 
-# 创建路由组（不影响 URL）
-src/app/(marketing)/about/page.tsx
+### CSS 变量
 
-# 创建 API 路由
-src/app/api/users/route.ts
-```
+下图保留了设计稿里的浅色与深色变量。要改当前页面，请从 [globals.css](src/app/globals.css) 入手。例如，原稿的纸色是 `#FAFAF7`，当前实现的 `--color-paper` 是 `#FFFFFF`。
 
-**页面组件示例**
+<details>
+<summary><strong>展开查看原稿中的 CSS 变量长图</strong></summary>
 
-```tsx
-// src/app/about/page.tsx
-import { Button } from '@/components/ui/button';
+![原始 CSS 变量，含颜色、线条、圆角、字体及深色模式](docs/design/variables.png)
 
-export const metadata = {
-  title: '关于我们',
-  description: '关于页面描述',
-};
+</details>
 
-export default function AboutPage() {
-  return (
-    <div>
-      <h1>关于我们</h1>
-      <Button>了解更多</Button>
-    </div>
-  );
-}
-```
+### 设计纪律
 
-**动态路由示例**
+检查一张新页面时，先看四处细节。标题和正文的明暗有没有拉开？绿色有没有用到别处？主按钮是否保持黑底、浅字、胶囊形？标题、正文和编号有没有各用各的字体？
 
-```tsx
-// src/app/posts/[id]/page.tsx
-export default async function PostPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = await params;
+![设计纪律，涵盖字色层级、唯一彩色、主按钮形态与字体分工](docs/design/rules.png)
 
-  return <div>文章 ID: {id}</div>;
-}
-```
+[查看完整原始设计稿](assets/image_20260527091015722.png) · [查看首页实现](src/components/game/LandingPage.tsx)
 
-**API 路由示例**
+---
 
-```tsx
-// src/app/api/users/route.ts
-import { NextResponse } from 'next/server';
+## 本地运行
 
-export async function GET() {
-  return NextResponse.json({ users: [] });
-}
-
-export async function POST(request: Request) {
-  const body = await request.json();
-  return NextResponse.json({ success: true });
-}
-```
-
-### 3. 依赖管理
-
-**必须使用 pnpm 管理依赖**
+准备好 Git、Node.js 22 和 pnpm 9。项目使用 Next.js 16、React 19、TypeScript 和 Tailwind CSS 4。
 
 ```bash
-# ✅ 安装依赖
+git clone https://github.com/0122Lisiqi/Coax-Simulator.git
+cd Coax-Simulator
 pnpm install
-
-# ✅ 添加新依赖
-pnpm add package-name
-
-# ✅ 添加开发依赖
-pnpm add -D package-name
-
-# ❌ 禁止使用 npm 或 yarn
-# npm install  # 错误！
-# yarn add     # 错误！
+pnpm exec tsx src/server.ts
 ```
 
-项目已配置 `preinstall` 脚本，使用其他包管理器会报错。
+启动后打开 [http://localhost:5000](http://localhost:5000)。如果只想看首页，到这里就可以了。
 
-### 4. 样式开发
+**要体验完整功能，还需要配置外部服务。** [对话生成](src/app/api/generate/route.ts)和[语音合成](src/app/api/tts/route.ts)使用 Coze SDK，需要可用的服务授权。账号、战绩和排行榜依赖 [Supabase 数据库](src/storage/database)，需要配置 `COZE_SUPABASE_URL`、`COZE_SUPABASE_ANON_KEY` 及相应数据表。
 
-**使用 Tailwind CSS v4**
+### 给想看代码的同学
 
-本项目使用 Tailwind CSS v4 进行样式开发，并已配置 shadcn 主题变量。
+想弄清楚「选了一句话之后发生了什么」，可以沿着这四个文件读。
 
-```tsx
-// 使用 Tailwind 类名
-<div className="flex items-center gap-4 p-4 rounded-lg bg-background">
-  <Button className="bg-primary text-primary-foreground">
-    主要按钮
-  </Button>
-</div>
-
-// 使用 cn() 工具函数合并类名
-import { cn } from '@/lib/utils';
-
-<div className={cn(
-  "base-class",
-  condition && "conditional-class",
-  className
-)}>
-  内容
-</div>
-```
-
-**主题变量**
-
-主题变量定义在 `src/app/globals.css` 中，支持亮色/暗色模式：
-
-- `--background`, `--foreground`
-- `--primary`, `--primary-foreground`
-- `--secondary`, `--secondary-foreground`
-- `--muted`, `--muted-foreground`
-- `--accent`, `--accent-foreground`
-- `--destructive`, `--destructive-foreground`
-- `--border`, `--input`, `--ring`
-
-### 5. 表单开发
-
-推荐使用 `react-hook-form` + `zod` 进行表单开发：
-
-```tsx
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-
-const formSchema = z.object({
-  username: z.string().min(2, '用户名至少 2 个字符'),
-  email: z.string().email('请输入有效的邮箱'),
-});
-
-export default function MyForm() {
-  const form = useForm({
-    resolver: zodResolver(formSchema),
-    defaultValues: { username: '', email: '' },
-  });
-
-  const onSubmit = (data: z.infer<typeof formSchema>) => {
-    console.log(data);
-  };
-
-  return (
-    <form onSubmit={form.handleSubmit(onSubmit)}>
-      <Input {...form.register('username')} />
-      <Input {...form.register('email')} />
-      <Button type="submit">提交</Button>
-    </form>
-  );
-}
-```
-
-### 6. 数据获取
-
-**服务端组件（推荐）**
-
-```tsx
-// src/app/posts/page.tsx
-async function getPosts() {
-  const res = await fetch('https://api.example.com/posts', {
-    cache: 'no-store', // 或 'force-cache'
-  });
-  return res.json();
-}
-
-export default async function PostsPage() {
-  const posts = await getPosts();
-
-  return (
-    <div>
-      {posts.map(post => (
-        <div key={post.id}>{post.title}</div>
-      ))}
-    </div>
-  );
-}
-```
-
-**客户端组件**
-
-```tsx
-'use client';
-
-import { useEffect, useState } from 'react';
-
-export default function ClientComponent() {
-  const [data, setData] = useState(null);
-
-  useEffect(() => {
-    fetch('/api/data')
-      .then(res => res.json())
-      .then(setData);
-  }, []);
-
-  return <div>{JSON.stringify(data)}</div>;
-}
-```
-
-## 常见开发场景
-
-### 添加新页面
-
-1. 在 `src/app/` 下创建文件夹和 `page.tsx`
-2. 使用 shadcn 组件构建 UI
-3. 根据需要添加 `layout.tsx` 和 `loading.tsx`
-
-### 创建业务组件
-
-1. 在 `src/components/` 下创建组件文件（非 UI 组件）
-2. 优先组合使用 `src/components/ui/` 中的基础组件
-3. 使用 TypeScript 定义 Props 类型
-
-### 添加全局状态
-
-推荐使用 React Context 或 Zustand：
-
-```tsx
-// src/lib/store.ts
-import { create } from 'zustand';
-
-interface Store {
-  count: number;
-  increment: () => void;
-}
-
-export const useStore = create<Store>((set) => ({
-  count: 0,
-  increment: () => set((state) => ({ count: state.count + 1 })),
-}));
-```
-
-### 集成数据库
-
-推荐使用 Prisma 或 Drizzle ORM，在 `src/lib/db.ts` 中配置。
-
-## 技术栈
-
-- **框架**: Next.js 16.1.1 (App Router)
-- **UI 组件**: shadcn/ui (基于 Radix UI)
-- **样式**: Tailwind CSS v4
-- **表单**: React Hook Form + Zod
-- **图标**: Lucide React
-- **字体**: Geist Sans & Geist Mono
-- **包管理器**: pnpm 9+
-- **TypeScript**: 5.x
-
-## 参考文档
-
-- [Next.js 官方文档](https://nextjs.org/docs)
-- [shadcn/ui 组件文档](https://ui.shadcn.com)
-- [Tailwind CSS 文档](https://tailwindcss.com/docs)
-- [React Hook Form](https://react-hook-form.com)
-
-## 重要提示
-
-1. **必须使用 pnpm** 作为包管理器
-2. **优先使用 shadcn/ui 组件** 而不是从零开发基础组件
-3. **遵循 Next.js App Router 规范**，正确区分服务端/客户端组件
-4. **使用 TypeScript** 进行类型安全开发
-5. **使用 `@/` 路径别名** 导入模块（已配置）
+| 你想知道什么 | 从哪里看 |
+| --- | --- |
+| 一局从几分开始，什么时候结束？ | [场景定义与计分常量](src/types/game.ts) |
+| 点选回复后，怎么加分、判断输赢、请求下一轮？ | [对话流程](src/app/page.tsx) |
+| 已选的回复和当前分数存在哪里？ | [游戏状态](src/contexts/GameContext.tsx) |
+| AI 怎么决定对方说什么、给出哪些选项？ | [对话提示词与生成逻辑](src/app/api/generate/route.ts) |
